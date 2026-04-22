@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPL 2026 Fantasy League</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0f;--surface:#13131a;--surface2:#1c1c26;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);--text:#f0f0f5;--muted:#7a7a90;--accent:#f97316;--accent2:#fb923c;--green:#22c55e;--red:#ef4444;--gold:#f59e0b;--font-display:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;--font-mono:'DM Mono',monospace;--radius:10px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;top:-30vh;left:50%;transform:translateX(-50%);width:80vw;height:60vh;background:radial-gradient(ellipse at center,rgba(249,115,22,0.08) 0%,transparent 70%);pointer-events:none;z-index:0}
+.app-wrap{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:0 20px 60px}
+.header{padding:48px 0 36px;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.logo-block{display:flex;align-items:center;gap:14px}
+.logo-icon{width:44px;height:44px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.brand h1{font-family:var(--font-display);font-size:22px;font-weight:800;letter-spacing:-0.5px;line-height:1}
+.brand p{font-size:12px;color:var(--muted);margin-top:4px}
+.header-stats{display:flex;gap:6px;flex-wrap:wrap}
+.hstat{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 14px;text-align:center}
+.hstat-v{font-family:var(--font-mono);font-size:18px;font-weight:500;color:var(--accent)}
+.hstat-l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-top:2px}
+.tabs{display:flex;gap:4px;margin-bottom:28px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px;overflow-x:auto}
+.tab{flex:1;min-width:max-content;padding:9px 14px;font-size:12.5px;font-family:var(--font-body);font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--muted);border-radius:8px;transition:all .18s;white-space:nowrap}
+.tab:hover{color:var(--text);background:var(--surface2)}
+.tab.active{background:var(--accent);color:#fff;font-weight:600}
+.pane{display:none}.pane.active{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px}
+.card-title{font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:-0.2px;margin-bottom:14px}
+.sel-bar{background:rgba(249,115,22,0.1);border:1px solid rgba(249,115,22,0.25);border-radius:var(--radius);padding:10px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--accent2)}
+.fbar{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.fbtn{font-size:11.5px;padding:5px 12px;border-radius:20px;border:1px solid var(--border2);background:transparent;cursor:pointer;color:var(--muted);font-family:var(--font-body);transition:all .15s}
+.fbtn:hover{color:var(--text)}
+.fbtn.active{background:var(--accent);color:#fff;border-color:transparent;font-weight:600}
+select,input[type=text],input[type=password]{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);padding:9px 13px;font-size:13px;font-family:var(--font-body);width:100%;margin-bottom:10px;outline:none;transition:border-color .15s}
+select:focus,input:focus{border-color:var(--accent)}
+select{cursor:pointer}
+.btn{padding:10px 18px;border-radius:8px;font-size:13px;cursor:pointer;font-weight:600;font-family:var(--font-body);border:none;transition:all .15s}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent2)}
+.btn-full{width:100%}
+.player-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:8px}
+.pc{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:11px 13px;cursor:pointer;transition:all .15s;position:relative}
+.pc:hover{border-color:var(--border2);transform:translateY(-1px)}
+.pc.sel{border-color:var(--accent);background:rgba(249,115,22,0.08)}
+.pc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px}
+.pc-name{font-size:13px;font-weight:600;color:var(--text);line-height:1.3}
+.pc-team{font-size:11px;color:var(--muted);margin-top:2px}
+.pc-cred{font-family:var(--font-mono);font-size:12px;color:var(--accent);font-weight:500}
+.pc-check{position:absolute;top:8px;right:8px;width:18px;height:18px;background:var(--accent);border-radius:50%;display:none;align-items:center;justify-content:center;font-size:10px;color:#fff}
+.pc.sel .pc-check{display:flex}
+.badge{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.b-bat{background:rgba(34,197,94,.15);color:#4ade80}
+.b-bowl{background:rgba(239,68,68,.15);color:#f87171}
+.b-ar{background:rgba(59,130,246,.15);color:#60a5fa}
+.b-wk{background:rgba(245,158,11,.15);color:#fbbf24}
+.sr{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+.sr:last-child{border-bottom:none}
+.pts-pos{font-family:var(--font-mono);font-size:12px;font-weight:500;color:var(--green)}
+.pts-neg{font-family:var(--font-mono);font-size:12px;font-weight:500;color:var(--red)}
+.pts-badge{background:var(--accent);color:#fff;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.lb-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.lb-row:last-child{border-bottom:none}
+.rank{font-family:var(--font-mono);font-size:18px;font-weight:500;width:28px;color:var(--muted);flex-shrink:0}
+.rank.g{color:var(--gold)}.rank.s{color:#94a3b8}.rank.b{color:#cd7c2f}
+.av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;font-family:var(--font-display)}
+.lb-pts{font-family:var(--font-mono);font-size:22px;font-weight:500;color:var(--accent)}
+.info-box{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);border-radius:8px;padding:11px 14px;font-size:12.5px;color:#93c5fd;margin-bottom:14px;line-height:1.6}
+.warn-box{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:11px 14px;font-size:12.5px;color:#fbbf24;margin-bottom:14px;line-height:1.6}
+.success-box{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);border-radius:8px;padding:11px 14px;font-size:12.5px;color:#4ade80;margin-bottom:14px;line-height:1.6}
+.err-box{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:11px 14px;font-size:12.5px;color:#f87171;margin-bottom:14px;line-height:1.6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.metric{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.metric-l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.metric-v{font-family:var(--font-mono);font-size:26px;font-weight:500;color:var(--accent)}
+.ppr{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:12.5px}
+.ppr:last-child{border-bottom:none}
+.match-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+.match-title{font-size:13.5px;font-weight:600;margin-bottom:3px}
+.match-sub{font-size:12px;color:var(--muted)}
+.cap-c{background:rgba(245,158,11,.15);color:#fbbf24;border-radius:20px;padding:1px 8px;font-size:10px;font-weight:700;margin-left:6px}
+.cap-vc{background:rgba(59,130,246,.15);color:#60a5fa;border-radius:20px;padding:1px 8px;font-size:10px;font-weight:700;margin-left:6px}
+.spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(249,115,22,.3);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:2.5rem;color:var(--muted);font-size:13px}
+.api-setup{background:var(--surface);border:1px solid rgba(249,115,22,.3);border-radius:var(--radius);padding:20px;margin-bottom:20px}
+.api-title{font-family:var(--font-display);font-size:16px;font-weight:700;margin-bottom:8px}
+.api-desc{font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6}
+.api-key-row{display:flex;gap:8px}
+.api-key-row input{flex:1;margin:0}
+.step{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}
+.step:last-child{border-bottom:none}
+.step-num{width:24px;height:24px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px}
+.step-text{color:var(--muted);line-height:1.6}
+.step-text strong{color:var(--text)}
+a{color:var(--accent)}
+code{font-family:var(--font-mono);font-size:11px;color:var(--accent)}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}.player-grid{grid-template-columns:1fr 1fr}.api-key-row{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="app-wrap">
+
+<div class="header">
+  <div class="logo-block">
+    <div class="logo-icon">🏏</div>
+    <div class="brand"><h1>IPL 2026 Fantasy</h1><p>AI-powered · auto-scores after each match</p></div>
+  </div>
+  <div class="header-stats">
+    <div class="hstat"><div class="hstat-v" id="h-teams">0</div><div class="hstat-l">Teams</div></div>
+    <div class="hstat"><div class="hstat-v" id="h-matches">0</div><div class="hstat-l">Matches</div></div>
+    <div class="hstat"><div class="hstat-v">48</div><div class="hstat-l">Players</div></div>
+  </div>
+</div>
+
+<div class="api-setup">
+  <div class="api-title">⚡ Connect AI for auto-scoring</div>
+  <div class="api-desc">Paste your free Anthropic API key to enable one-click scorecard fetching after each match. Get one free at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>. Your key is saved only in your browser — never sent anywhere except Anthropic's API.</div>
+  <div class="api-key-row">
+    <input type="password" id="api-key-input" placeholder="sk-ant-api03-…" style="font-family:var(--font-mono);font-size:12px;margin:0">
+    <button class="btn btn-primary" onclick="saveApiKey()">Save key</button>
+  </div>
+  <div id="api-key-status" style="font-size:12px;color:var(--muted);margin-top:8px"></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('squad')">Pick squad</button>
+  <button class="tab" onclick="showTab('myteam')">My team</button>
+  <button class="tab" onclick="showTab('matches')">Match stats</button>
+  <button class="tab" onclick="showTab('leaderboard')">Leaderboard</button>
+  <button class="tab" onclick="showTab('scoring')">Rules</button>
+  <button class="tab" onclick="showTab('howto')">Setup guide</button>
+</div>
+
+<!-- SQUAD -->
+<div id="pane-squad" class="pane active">
+  <div class="sel-bar">
+    <span><span id="sel-count">0</span>/11 players selected</span>
+    <span>Credits: <strong id="cred-used">0</strong> / 100</span>
+  </div>
+  <div class="fbar" id="role-filters">
+    <button class="fbtn active" onclick="setRoleFilter('all',this)">All</button>
+    <button class="fbtn" onclick="setRoleFilter('BAT',this)">Batters</button>
+    <button class="fbtn" onclick="setRoleFilter('BOWL',this)">Bowlers</button>
+    <button class="fbtn" onclick="setRoleFilter('AR',this)">All-rounders</button>
+    <button class="fbtn" onclick="setRoleFilter('WK',this)">Wicketkeepers</button>
+  </div>
+  <div class="fbar" style="gap:8px">
+    <select id="team-filter" onchange="renderSquad()" style="width:auto;margin:0;padding:6px 10px">
+      <option value="all">All teams</option>
+      <option>RCB</option><option>SRH</option><option>MI</option><option>CSK</option>
+      <option>KKR</option><option>RR</option><option>GT</option><option>DC</option>
+      <option>LSG</option><option>PBKS</option>
+    </select>
+    <input type="text" id="search-input" placeholder="Search player…" oninput="renderSquad()" style="width:160px;margin:0;padding:6px 12px">
+  </div>
+  <div id="player-grid" class="player-grid"></div>
+</div>
+
+<!-- MY TEAM -->
+<div id="pane-myteam" class="pane">
+  <div class="info-box">Set your <strong>Captain (2× points)</strong> and <strong>Vice-captain (1.5× points)</strong>, then save to join the leaderboard.</div>
+  <div id="myteam-content"></div>
+  <div class="card" style="margin-top:14px">
+    <div class="card-title">Register your team</div>
+    <input type="text" id="entry-name" placeholder="Team name (e.g. Rahul's Rockets)">
+    <button class="btn btn-primary btn-full" onclick="saveEntry()">Save &amp; join leaderboard</button>
+  </div>
+</div>
+
+<!-- MATCHES -->
+<div id="pane-matches" class="pane">
+  <div class="info-box"><strong>How it works:</strong> After any match ends, type the match name below and click Fetch. The AI searches live scorecards, calculates each player's fantasy points, and auto-updates every registered team's score — including captain/VC multipliers.</div>
+  <div class="card">
+    <div class="card-title">Fetch a match scorecard</div>
+    <input type="text" id="match-input" placeholder="e.g. GT vs MI IPL 2026 April 21 2026">
+    <button class="btn btn-primary btn-full" onclick="fetchMatchStats()">
+      <span id="fetch-spinner" style="display:none" class="spinner"></span>
+      Fetch &amp; score with AI
+    </button>
+    <div id="fetch-result" style="margin-top:14px"></div>
+  </div>
+  <div id="processed-matches"></div>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="pane-leaderboard" class="pane">
+  <div class="grid2">
+    <div class="metric"><div class="metric-l">Teams</div><div class="metric-v" id="lb-count">0</div></div>
+    <div class="metric"><div class="metric-l">Matches Scored</div><div class="metric-v" id="match-count">0</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Rankings</div>
+    <div id="lb-list"><div class="empty">No teams yet — be the first!</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Share this app</div>
+    <div id="share-url" style="font-family:var(--font-mono);font-size:11px;word-break:break-all;color:var(--muted);padding:10px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);margin-bottom:12px"></div>
+    <button class="btn btn-primary" onclick="copyUrl(event)">Copy link</button>
+  </div>
+</div>
+
+<!-- SCORING RULES -->
+<div id="pane-scoring" class="pane">
+  <div class="card"><div class="card-title">🏏 Batting</div>
+    <div class="sr"><span>Run scored</span><span class="pts-pos">+1 pt</span></div>
+    <div class="sr"><span>Boundary (4)</span><span class="pts-pos">+1 pt</span></div>
+    <div class="sr"><span>Six (6)</span><span class="pts-pos">+2 pts</span></div>
+    <div class="sr"><span>Half-century (50+)</span><span class="pts-pos">+8 pts</span></div>
+    <div class="sr"><span>Century (100+)</span><span class="pts-pos">+16 pts</span></div>
+    <div class="sr"><span>Duck (dismissed for 0)</span><span class="pts-neg">−2 pts</span></div>
+    <div class="sr"><span>Strike rate &gt;170 (min 10 balls)</span><span class="pts-pos">+6 pts</span></div>
+    <div class="sr"><span>Strike rate &lt;60 (min 10 balls)</span><span class="pts-neg">−2 pts</span></div>
+  </div>
+  <div class="card"><div class="card-title">🎳 Bowling</div>
+    <div class="sr"><span>Wicket</span><span class="pts-pos">+25 pts</span></div>
+    <div class="sr"><span>Bowled / LBW bonus</span><span class="pts-pos">+8 pts</span></div>
+    <div class="sr"><span>3-wicket haul</span><span class="pts-pos">+4 pts</span></div>
+    <div class="sr"><span>4-wicket haul</span><span class="pts-pos">+8 pts</span></div>
+    <div class="sr"><span>5-wicket haul</span><span class="pts-pos">+16 pts</span></div>
+    <div class="sr"><span>Maiden over</span><span class="pts-pos">+12 pts</span></div>
+    <div class="sr"><span>Economy &lt;5 (min 2 overs)</span><span class="pts-pos">+6 pts</span></div>
+    <div class="sr"><span>Economy &gt;10 (min 2 overs)</span><span class="pts-neg">−2 pts</span></div>
+  </div>
+  <div class="card"><div class="card-title">🧤 Fielding</div>
+    <div class="sr"><span>Catch</span><span class="pts-pos">+8 pts</span></div>
+    <div class="sr"><span>3+ catches in match</span><span class="pts-pos">+4 bonus</span></div>
+    <div class="sr"><span>Stumping</span><span class="pts-pos">+12 pts</span></div>
+    <div class="sr"><span>Direct run-out</span><span class="pts-pos">+12 pts</span></div>
+    <div class="sr"><span>Indirect run-out</span><span class="pts-pos">+6 pts</span></div>
+  </div>
+  <div class="card"><div class="card-title">⭐ Captain Multipliers</div>
+    <div class="sr"><span>Captain</span><span class="pts-pos">2× all points</span></div>
+    <div class="sr"><span>Vice-captain</span><span class="pts-pos">1.5× all points</span></div>
+  </div>
+</div>
+
+<!-- SETUP GUIDE -->
+<div id="pane-howto" class="pane">
+  <div class="card">
+    <div class="card-title">🚀 Hosting guide — share with your friend group</div>
+    <div class="step"><div class="step-num">1</div><div class="step-text"><strong>Download this file</strong> — press <code>Ctrl+S</code> / <code>Cmd+S</code> in your browser, or right-click → Save As <code>index.html</code>.</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-text"><strong>Host on Netlify (easiest, free, 30 sec):</strong> Go to <a href="https://netlify.com" target="_blank">netlify.com</a>, sign up free, then drag and drop <code>index.html</code> onto the dashboard. You get a live link like <code>your-name.netlify.app</code> immediately.</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-text"><strong>Or host on GitHub Pages:</strong> Create a GitHub repo, upload <code>index.html</code> to the root, go to Settings → Pages → Deploy from main branch. Free forever.</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-text"><strong>Get a free Anthropic API key</strong> at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>. The free tier gives enough credits for the whole IPL season with a small group. Paste it in the box at the top of this page.</div></div>
+    <div class="step"><div class="step-num">5</div><div class="step-text"><strong>Share the link</strong> in your WhatsApp group. Each friend opens it, picks 11 players within 100 credits, sets captain + VC, and registers with their team name.</div></div>
+    <div class="step"><div class="step-num">6</div><div class="step-text"><strong>After each match</strong>, the admin goes to "Match stats", types the match (e.g. <code>GT vs MI IPL 2026 April 21</code>), and clicks Fetch. Points auto-update for everyone on that device. Share the leaderboard screenshot in the group!</div></div>
+  </div>
+  <div class="warn-box">⚠️ <strong>Data is stored per-browser (localStorage).</strong> Each person's team is saved on their own device. For a shared leaderboard, the admin registers all friends' teams from one device (collect picks via WhatsApp), then runs the match fetch after each game from that same device.</div>
+  <div class="card">
+    <div class="card-title">🔑 API Key &amp; Privacy</div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.7">Your Anthropic API key is stored only in your browser's localStorage. It is only ever sent to <code>api.anthropic.com</code> when you click "Fetch &amp; score" — never to any other server or third party. Each person who wants to trigger fetches needs their own key; alternatively, the admin can be the only one running the Match stats tab.</div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const PLAYERS=[
+  {id:1,n:"Virat Kohli",t:"RCB",r:"BAT",c:11},{id:2,n:"Rajat Patidar",t:"RCB",r:"BAT",c:9},
+  {id:3,n:"Glenn Phillips",t:"GT",r:"BAT",c:8},{id:4,n:"Rohit Sharma",t:"MI",r:"BAT",c:10},
+  {id:5,n:"Hardik Pandya",t:"MI",r:"AR",c:10},{id:6,n:"MS Dhoni",t:"CSK",r:"WK",c:9},
+  {id:7,n:"Sanju Samson",t:"RR",r:"WK",c:9},{id:8,n:"Vaibhav Suryavanshi",t:"RR",r:"BAT",c:8},
+  {id:9,n:"Ishan Kishan",t:"SRH",r:"WK",c:9},{id:10,n:"Heinrich Klaasen",t:"SRH",r:"WK",c:10},
+  {id:11,n:"Pat Cummins",t:"SRH",r:"BOWL",c:10},{id:12,n:"Shreyas Iyer",t:"PBKS",r:"BAT",c:9},
+  {id:13,n:"Travis Head",t:"SRH",r:"BAT",c:10},{id:14,n:"Suryakumar Yadav",t:"MI",r:"BAT",c:10},
+  {id:15,n:"Jasprit Bumrah",t:"MI",r:"BOWL",c:11},{id:16,n:"Mitchell Starc",t:"KKR",r:"BOWL",c:10},
+  {id:17,n:"Cameron Green",t:"MI",r:"AR",c:10},{id:18,n:"Shubman Gill",t:"GT",r:"BAT",c:10},
+  {id:19,n:"Rashid Khan",t:"GT",r:"BOWL",c:10},{id:20,n:"Prasidh Krishna",t:"GT",r:"BOWL",c:8},
+  {id:21,n:"KL Rahul",t:"DC",r:"WK",c:10},{id:22,n:"Axar Patel",t:"DC",r:"AR",c:9},
+  {id:23,n:"Ruturaj Gaikwad",t:"CSK",r:"BAT",c:9},{id:24,n:"Anshul Kamboj",t:"CSK",r:"BOWL",c:7},
+  {id:25,n:"Rishabh Pant",t:"LSG",r:"WK",c:10},{id:26,n:"Nicholas Pooran",t:"LSG",r:"WK",c:9},
+  {id:27,n:"Ravi Bishnoi",t:"RR",r:"BOWL",c:8},{id:28,n:"Yuzvendra Chahal",t:"PBKS",r:"BOWL",c:8},
+  {id:29,n:"David Warner",t:"DC",r:"BAT",c:9},{id:30,n:"Rinku Singh",t:"KKR",r:"BAT",c:8},
+  {id:31,n:"Sunil Narine",t:"KKR",r:"AR",c:9},{id:32,n:"Andre Russell",t:"KKR",r:"AR",c:9},
+  {id:33,n:"Shivam Dube",t:"CSK",r:"AR",c:8},{id:34,n:"Trent Boult",t:"MI",r:"BOWL",c:9},
+  {id:35,n:"Arshdeep Singh",t:"PBKS",r:"BOWL",c:9},{id:36,n:"Tilak Varma",t:"MI",r:"BAT",c:9},
+  {id:37,n:"Quinton de Kock",t:"MI",r:"WK",c:9},{id:38,n:"B Sai Sudharsan",t:"GT",r:"BAT",c:8},
+  {id:39,n:"Abhishek Sharma",t:"SRH",r:"BAT",c:8},{id:40,n:"Jos Buttler",t:"GT",r:"WK",c:9},
+  {id:41,n:"Mohammed Siraj",t:"GT",r:"BOWL",c:9},{id:42,n:"Kagiso Rabada",t:"GT",r:"BOWL",c:9},
+  {id:43,n:"Washington Sundar",t:"GT",r:"AR",c:8},{id:44,n:"Phil Salt",t:"KKR",r:"WK",c:9},
+  {id:45,n:"Aiden Markram",t:"SRH",r:"BAT",c:8},{id:46,n:"Ayush Mhatre",t:"CSK",r:"BAT",c:7},
+  {id:47,n:"Sarfaraz Khan",t:"DC",r:"BAT",c:8},{id:48,n:"Mitchell Santner",t:"MI",r:"AR",c:8},
+];
+const RL={BAT:"Batter",BOWL:"Bowler",AR:"All-rounder",WK:"Wicketkeeper"};
+const RC={BAT:"b-bat",BOWL:"b-bowl",AR:"b-ar",WK:"b-wk"};
+const AB=["#1e3a5f","#1a3a1f","#2d1f5e","#3a1a1a","#3a2a0a","#3a1a30"];
+const AT=["#60a5fa","#4ade80","#a78bfa","#f87171","#fbbf24","#f472b6"];
+
+let sel={},cap=null,vc=null,lb={},ml=[],rf="all",apiKey="";
+
+function init(){
+  try{lb=JSON.parse(localStorage.getItem("ipl26_lb")||"{}");}catch(e){}
+  try{ml=JSON.parse(localStorage.getItem("ipl26_ml")||"[]");}catch(e){}
+  apiKey=localStorage.getItem("ipl26_key")||"";
+  if(apiKey){document.getElementById("api-key-input").value=apiKey;const s=document.getElementById("api-key-status");s.textContent="✓ API key saved — AI scoring active.";s.style.color="#4ade80";}
+  document.getElementById("share-url").textContent=window.location.href;
+  renderSquad();renderLB();renderMatches();updateHdr();
+}
+
+function saveApiKey(){
+  const v=document.getElementById("api-key-input").value.trim();
+  if(!v.startsWith("sk-ant")){alert("Doesn't look like a valid Anthropic key (should start with sk-ant-).");return;}
+  apiKey=v;localStorage.setItem("ipl26_key",apiKey);
+  const s=document.getElementById("api-key-status");s.textContent="✓ Key saved — AI scoring active.";s.style.color="#4ade80";
+}
+
+function save(){localStorage.setItem("ipl26_lb",JSON.stringify(lb));localStorage.setItem("ipl26_ml",JSON.stringify(ml));updateHdr();}
+
+function updateHdr(){
+  document.getElementById("h-teams").textContent=Object.keys(lb).length;
+  document.getElementById("h-matches").textContent=ml.length;
+  document.getElementById("lb-count").textContent=Object.keys(lb).length;
+  document.getElementById("match-count").textContent=ml.length;
+}
+
+function copyUrl(e){navigator.clipboard.writeText(window.location.href);e.target.textContent="Copied!";setTimeout(()=>e.target.textContent="Copy link",2000);}
+
+function showTab(t){
+  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".pane").forEach(p=>p.classList.remove("active"));
+  document.querySelector(`.tab[onclick="showTab('${t}')"]`).classList.add("active");
+  document.getElementById("pane-"+t).classList.add("active");
+  if(t==="myteam")renderMT();if(t==="leaderboard")renderLB();if(t==="matches")renderMatches();
+}
+
+function setRoleFilter(r,btn){rf=r;document.querySelectorAll("#role-filters .fbtn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");renderSquad();}
+
+function renderSquad(){
+  const tf=document.getElementById("team-filter").value;
+  const q=(document.getElementById("search-input").value||"").toLowerCase();
+  const players=PLAYERS.filter(p=>(rf==="all"||p.r===rf)&&(tf==="all"||p.t===tf)&&(!q||p.n.toLowerCase().includes(q)));
+  const usedC=Object.keys(sel).reduce((s,id)=>s+(PLAYERS.find(p=>p.id==id)?.c||0),0);
+  document.getElementById("sel-count").textContent=Object.keys(sel).length;
+  document.getElementById("cred-used").textContent=usedC;
+  document.getElementById("player-grid").innerHTML=players.map(p=>{
+    const s=!!sel[p.id];
+    return`<div class="pc${s?" sel":""}" onclick="toggleP(${p.id})">
+      <div class="pc-check">✓</div>
+      <div class="pc-top"><span class="badge ${RC[p.r]}">${RL[p.r]}</span><span class="pc-cred">${p.c} cr</span></div>
+      <div class="pc-name">${p.n}</div><div class="pc-team">${p.t}</div>
+    </div>`;
+  }).join("");
+}
+
+function toggleP(id){
+  if(sel[id]){delete sel[id];if(cap==id)cap=null;if(vc==id)vc=null;}
+  else{
+    const used=Object.keys(sel).reduce((s,pid)=>s+(PLAYERS.find(p=>p.id==pid)?.c||0),0);
+    const pl=PLAYERS.find(p=>p.id===id);
+    if(Object.keys(sel).length>=11){alert("11 players max.");return;}
+    if(used+pl.c>100){alert(`Only ${100-used} credits left. This player costs ${pl.c}.`);return;}
+    sel[id]=true;
+  }
+  renderSquad();
+}
+
+function renderMT(){
+  const s=Object.keys(sel).map(id=>PLAYERS.find(p=>p.id==parseInt(id))).filter(Boolean);
+  const el=document.getElementById("myteam-content");
+  if(!s.length){el.innerHTML='<div class="empty">No players yet. Go to "Pick squad".</div>';return;}
+  const tc=s.reduce((t,p)=>t+p.c,0);
+  el.innerHTML=`<div class="grid2">
+    <div class="metric"><div class="metric-l">Players</div><div class="metric-v">${s.length}/11</div></div>
+    <div class="metric"><div class="metric-l">Credits</div><div class="metric-v">${tc}/100</div></div>
+  </div><div class="card"><div class="card-title">Your XI</div>
+  ${s.map(p=>{
+    const iC=cap==p.id,iV=vc==p.id;
+    return`<div class="sr">
+      <div><span style="font-size:13px;font-weight:600">${p.n}</span>
+        <span style="font-size:11px;color:var(--muted);margin-left:6px">${p.t} · ${RL[p.r]}</span>
+        ${iC?'<span class="cap-c">C</span>':''}${iV?'<span class="cap-vc">VC</span>':''}
+      </div>
+      <div style="display:flex;gap:6px">
+        <button onclick="setCap(${p.id})" style="font-size:11px;padding:3px 9px;border-radius:20px;border:1px solid var(--border2);background:${iC?"rgba(245,158,11,.2)":"transparent"};color:${iC?"#fbbf24":"var(--muted)"};cursor:pointer;font-family:var(--font-body)">C</button>
+        <button onclick="setVC(${p.id})" style="font-size:11px;padding:3px 9px;border-radius:20px;border:1px solid var(--border2);background:${iV?"rgba(59,130,246,.2)":"transparent"};color:${iV?"#60a5fa":"var(--muted)"};cursor:pointer;font-family:var(--font-body)">VC</button>
+      </div>
+    </div>`;
+  }).join("")}</div>`;
+}
+
+function setCap(id){if(vc==id)vc=null;cap=cap==id?null:id;renderMT();}
+function setVC(id){if(cap==id)cap=null;vc=vc==id?null:id;renderMT();}
+
+async function saveEntry(){
+  const name=document.getElementById("entry-name").value.trim();
+  if(!name)return alert("Enter a team name.");
+  if(Object.keys(sel).length<11)return alert("Select 11 players first.");
+  if(!cap)return alert("Pick a captain (C).");
+  if(!vc)return alert("Pick a vice-captain (VC).");
+  const ex=lb[name];
+  lb[name]={name,players:Object.keys(sel).map(Number),captain:cap,vc,totalPts:ex?.totalPts||0,matchPts:ex?.matchPts||{}};
+  save();renderLB();alert(`✅ "${name}" saved!`);
+}
+
+async function fetchMatchStats(){
+  if(!apiKey){alert("Enter your Anthropic API key first.");return;}
+  const mq=document.getElementById("match-input").value.trim();
+  if(!mq)return alert("Enter a match description.");
+  const sp=document.getElementById("fetch-spinner"),re=document.getElementById("fetch-result");
+  sp.style.display="inline-block";
+  re.innerHTML='<div class="info-box">🔍 Searching for scorecard…</div>';
+  const prompt=`You are a fantasy cricket scoring assistant. Search the web for the full scorecard of this IPL 2026 match: "${mq}".
+Return ONLY a valid JSON object (no markdown, no backticks) with this structure:
+{"matchTitle":"Team A vs Team B, Match N, Date","result":"brief result","players":[{"name":"Full Name","team":"CODE","runs":0,"balls_faced":0,"fours":0,"sixes":0,"dismissed":true,"wickets":0,"overs_bowled":0,"runs_conceded":0,"maidens":0,"lbw_bowled_wickets":0,"catches":0,"stumpings":0,"run_outs_direct":0,"run_outs_indirect":0}]}
+Include ALL players who batted/bowled/fielded. Team codes: RCB SRH MI CSK KKR RR GT DC LSG PBKS. dismissed=false means not out. Unknown stats=0.`;
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:2000,tools:[{type:"web_search_20250305",name:"web_search"}],messages:[{role:"user",content:prompt}]})});
+    if(!r.ok){const e=await r.json();throw new Error(e.error?.message||`HTTP ${r.status}`);}
+    const data=await r.json();
+    let js="";for(const b of(data.content||[])){if(b.type==="text"&&b.text)js+=b.text;}
+    js=js.replace(/```json|```/g,"").trim();
+    let md;
+    try{md=JSON.parse(js);}
+    catch(e){sp.style.display="none";re.innerHTML=`<div class="err-box">⚠️ Couldn't parse scorecard. Match may not be finished, or try a more specific description.<details style="margin-top:8px"><summary style="cursor:pointer;font-size:11px">Raw response</summary><pre style="font-size:10px;white-space:pre-wrap;margin-top:6px">${js.substring(0,800)}</pre></details></div>`;return;}
+    sp.style.display="none";processMatch(md,re);
+  }catch(e){sp.style.display="none";re.innerHTML=`<div class="err-box">❌ Error: ${e.message}</div>`;}
+}
+
+function calcPts(p){
+  let pts=0;
+  pts+=(p.runs||0)+(p.fours||0)+(p.sixes||0)*2;
+  if((p.runs||0)>=100)pts+=16;else if((p.runs||0)>=50)pts+=8;
+  if((p.runs||0)===0&&p.dismissed)pts-=2;
+  if((p.balls_faced||0)>=10){const sr=(p.runs||0)/p.balls_faced*100;if(sr>170)pts+=6;else if(sr<60)pts-=2;}
+  const w=p.wickets||0;
+  pts+=w*25+(p.lbw_bowled_wickets||0)*8+(p.maidens||0)*12;
+  if(w>=5)pts+=16;else if(w>=4)pts+=8;else if(w>=3)pts+=4;
+  const ov=p.overs_bowled||0;
+  if(ov>=2){const eco=(p.runs_conceded||0)/ov;if(eco<5)pts+=6;else if(eco>10)pts-=2;}
+  const c=p.catches||0;pts+=c*8;if(c>=3)pts+=4;
+  pts+=(p.stumpings||0)*12+(p.run_outs_direct||0)*12+(p.run_outs_indirect||0)*6;
+  return pts;
+}
+
+function processMatch(md,re){
+  const pts={};for(const p of(md.players||[])){pts[p.name]=calcPts(p);}
+  const mid=md.matchTitle||String(Date.now());
+  let updated=0;
+  for(const team of Object.values(lb)){
+    if(team.matchPts&&team.matchPts[mid])continue;
+    let tp=0;
+    for(const pid of(team.players||[])){
+      const pl=PLAYERS.find(p=>p.id===pid);if(!pl)continue;
+      const raw=pts[pl.n]||0;
+      let m=1;if(pid===team.captain)m=2;else if(pid===team.vc)m=1.5;
+      tp+=Math.round(raw*m);
+    }
+    if(!team.matchPts)team.matchPts={};
+    team.matchPts[mid]=tp;team.totalPts=(team.totalPts||0)+tp;updated++;
+  }
+  ml.push({id:mid,title:md.matchTitle,result:md.result,pts,scored:updated});
+  save();renderLB();renderMatches();
+  const sorted=Object.entries(pts).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  re.innerHTML=`<div class="success-box">✅ Scored: <strong>${md.matchTitle}</strong><br>${md.result} · ${updated} team(s) updated.</div>
+  <div class="card"><div class="card-title">Top fantasy scorers</div>
+  ${sorted.map(([n,p])=>`<div class="ppr"><span>${n}</span><span class="pts-badge">${p} pts</span></div>`).join("")}
+  </div>`;
+}
+
+function renderLB(){
+  const entries=Object.values(lb).sort((a,b)=>(b.totalPts||0)-(a.totalPts||0));
+  document.getElementById("lb-count").textContent=entries.length;updateHdr();
+  const el=document.getElementById("lb-list");
+  if(!entries.length){el.innerHTML='<div class="empty">No teams yet. Register yours!</div>';return;}
+  el.innerHTML=entries.map((e,i)=>{
+    const ci=i%AB.length,init=e.name.split(" ").map(w=>w[0]).join("").substring(0,2).toUpperCase();
+    const rc=i===0?"g":i===1?"s":i===2?"b":"";
+    const cn=PLAYERS.find(p=>p.id===e.captain)?.n||"—";
+    return`<div class="lb-row">
+      <div class="rank ${rc}">${i+1}</div>
+      <div class="av" style="background:${AB[ci]};color:${AT[ci]}">${init}</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600;font-family:var(--font-display)">${e.name}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">C: ${cn} · ${(e.players||[]).length} players</div>
+      </div>
+      <div class="lb-pts">${e.totalPts||0}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderMatches(){
+  const el=document.getElementById("processed-matches");
+  document.getElementById("match-count").textContent=ml.length;
+  if(!ml.length){el.innerHTML="";return;}
+  el.innerHTML=`<div style="margin-bottom:10px;font-size:13px;font-weight:600;font-family:var(--font-display)">Processed matches (${ml.length})</div>`+
+    ml.slice().reverse().map(m=>{
+      const top=Object.entries(m.pts||{}).sort((a,b)=>b[1]-a[1])[0];
+      return`<div class="match-card">
+        <div class="match-title">${m.title||"Match"}</div>
+        <div class="match-sub">${m.result||""} · ${m.scored||0} team(s) scored</div>
+        ${top?`<div style="font-size:11px;color:var(--muted);margin-top:4px">🏆 Top scorer: <span style="color:var(--accent)">${top[0]}</span> (${top[1]} pts)</div>`:""}
+      </div>`;
+    }).join("");
+}
+
+init();
+</script>
+</body>
+</html>
